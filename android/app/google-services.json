@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "416439766544",
+    "project_id": "furniture-3d-store",
+    "storage_bucket": "furniture-3d-store.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:416439766544:android:4c78cd7524f47702a8c495",
+        "android_client_info": {
+          "package_name": "com.example.furniture_3d_store"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBmTwxqAZ4x5NXkKjORdYd1DbAbIihUL7A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
