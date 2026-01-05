@@ -62,10 +62,32 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
 
+  flutter_launcher_icons: 0.14.4
+
+  flutter_native_splash: 2.4.6
+
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
 # The following section is specific to Flutter packages.
+flutter_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/logo.png"
+  # Optional: fill background so icon looks bigger
+  adaptive_icon_background: "#ffffff" # for Android adaptive icons
+  adaptive_icon_foreground: "assets/images/logo.png"
+
+flutter_native_splash:
+  color: "#ffffff"       # Background color
+  image: assets/images/logo.png
+  android: true
+  ios: true
+  web: true
+  android_gravity: center      # Centers the image on Android
+  ios_content_mode: scaleAspectFill
+
+
 flutter:
 
   # The following line ensures that the Material Icons font is
