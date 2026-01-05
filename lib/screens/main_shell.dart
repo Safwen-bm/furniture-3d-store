@@ -14,10 +14,7 @@ import './chatbot_screen.dart';
 class MainShell extends StatefulWidget {
   final void Function(bool) onThemeToggle; // Callback from MyApp
 
-  const MainShell({
-    super.key,
-    required this.onThemeToggle,
-  });
+  const MainShell({super.key, required this.onThemeToggle});
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -35,7 +32,9 @@ class _MainShellState extends State<MainShell> {
       const HomeScreen(),
       const ProductsScreen(),
       const CartScreen(),
-      ProfileScreen(onThemeToggle: widget.onThemeToggle), // ← Pass callback here
+      ProfileScreen(
+        onThemeToggle: widget.onThemeToggle,
+      ), // ← Pass callback here
     ];
   }
 
@@ -69,7 +68,10 @@ class _MainShellState extends State<MainShell> {
                   return count > 0
                       ? Text(
                           '$count',
-                          style: const TextStyle(color: Colors.white, fontSize: 12),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                          ),
                         )
                       : const SizedBox.shrink();
                 },
@@ -90,18 +92,15 @@ class _MainShellState extends State<MainShell> {
       floatingActionButton: FloatingActionButton(
         backgroundColor: Theme.of(context).colorScheme.primary,
         onPressed: () {
-          showModalBottomSheet(
-            context: context,
-            isScrollControlled: true,
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
-            ),
-            builder: (context) => DraggableScrollableSheet(
-              initialChildSize: 0.9,
-              minChildSize: 0.5,
-              maxChildSize: 0.95,
-              expand: false,
-              builder: (_, scrollController) => const ChatbotContent(),
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => Scaffold(
+                resizeToAvoidBottomInset:
+                    true, // ← This is key: allows keyboard to push content up
+                body: SafeArea(child: ChatbotContent()),
+              ),
+              fullscreenDialog: true, // ← Makes it feel like a modal popup
             ),
           );
         },

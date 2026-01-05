@@ -22,15 +22,17 @@ class _ChatbotContentState extends State<ChatbotContent> {
   }
 
   void _updateSendButton() {
-    setState(() {}); // Update button state when typing
+    setState(() {});
   }
 
   void _addMessage(String sender, String text) {
     setState(() {
       _messages.add({'sender': sender, 'text': text});
     });
+    _scrollToBottom();
+  }
 
-    // Safe scroll
+  void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _scrollController.hasClients) {
         _scrollController.animateTo(
@@ -48,7 +50,7 @@ class _ChatbotContentState extends State<ChatbotContent> {
 
     _addMessage('user', text);
     _messageController.clear();
-    FocusScope.of(context).unfocus(); // Hide keyboard
+    FocusScope.of(context).unfocus();
 
     setState(() => _isTyping = true);
     Future.delayed(const Duration(milliseconds: 1200), () {
@@ -87,132 +89,141 @@ class _ChatbotContentState extends State<ChatbotContent> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
 
-    return Column(
-      children: [
-        // Header
-        Container(
-          padding: const EdgeInsets.fromLTRB(16, 40, 16, 16),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-          ),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 20,
-                backgroundColor: theme.colorScheme.primaryContainer,
-                child: Icon(Icons.support_agent, color: theme.colorScheme.onPrimaryContainer),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'Furniture Assistant',
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+    return Scaffold(
+      resizeToAvoidBottomInset: true, // ← Ensures keyboard pushes content
+      body: Column(
+        children: [
+          // Header
+          Container(
+            padding: const EdgeInsets.fromLTRB(16, 40, 16, 16),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surface,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+            ),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 20,
+                  backgroundColor: theme.colorScheme.primaryContainer,
+                  child: Icon(Icons.support_agent, color: theme.colorScheme.onPrimaryContainer),
                 ),
-              ),
-              IconButton(
-                icon: Icon(Icons.close, color: theme.colorScheme.onSurface),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Furniture Assistant',
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                IconButton(
+                  icon: Icon(Icons.close, color: theme.colorScheme.onSurface),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ],
+            ),
           ),
-        ),
 
-        // Messages
-        Expanded(
-          child: ListView.builder(
-            controller: _scrollController,
-            padding: const EdgeInsets.all(16),
-            itemCount: _messages.length + (_isTyping ? 1 : 0),
-            itemBuilder: (context, index) {
-              if (_isTyping && index == _messages.length) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 18,
-                        backgroundColor: theme.colorScheme.primaryContainer,
-                        child: Icon(Icons.support_agent, size: 20, color: theme.colorScheme.onPrimaryContainer),
-                      ),
-                      const SizedBox(width: 12),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surface,
-                          borderRadius: BorderRadius.circular(20),
+          // Messages - This is the key fix
+          Expanded(
+            child: ListView.builder(
+              controller: _scrollController,
+              padding: EdgeInsets.only(
+                left: 16,
+                top: 16,
+                right: 16,
+                bottom: keyboardHeight + 80, // ← Input height + buffer
+              ),
+              itemCount: _messages.length + (_isTyping ? 1 : 0),
+              itemBuilder: (context, index) {
+                if (_isTyping && index == _messages.length) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 18,
+                          backgroundColor: theme.colorScheme.primaryContainer,
+                          child: Icon(Icons.support_agent, size: 20, color: theme.colorScheme.onPrimaryContainer),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: List.generate(3, (i) => Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 2),
-                            child: Container(
-                              width: 8,
-                              height: 8,
-                              decoration: BoxDecoration(
-                                color: theme.colorScheme.onSurfaceVariant.withOpacity(0.6),
-                                shape: BoxShape.circle,
+                        const SizedBox(width: 12),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.surface,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: List.generate(3, (i) => Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 2),
+                              child: Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.onSurfaceVariant.withOpacity(0.6),
+                                  shape: BoxShape.circle,
+                                ),
                               ),
-                            ),
-                          )),
+                            )),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                );
-              }
-
-              final msg = _messages[index];
-              return ChatBubble(text: msg['text']!, isBot: msg['sender'] == 'bot');
-            },
-          ),
-        ),
-
-        // Input bar
-        Container(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _messageController,
-                  minLines: 1,
-                  maxLines: 4,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(
-                    hintText: 'Ask me anything...',
-                    hintStyle: TextStyle(color: theme.colorScheme.onSurfaceVariant),
-                    filled: true,
-                    fillColor: theme.colorScheme.surfaceContainerHighest,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(30),
-                      borderSide: BorderSide.none,
+                      ],
                     ),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                  ),
-                  onSubmitted: (_) => _handleSend(),
-                ),
-              ),
-              const SizedBox(width: 12),
-              IconButton(
-                icon: Icon(
-                  Icons.send,
-                  color: _messageController.text.trim().isEmpty
-                      ? theme.colorScheme.onSurfaceVariant
-                      : theme.colorScheme.primary,
-                ),
-                onPressed: _messageController.text.trim().isEmpty ? null : _handleSend,
-              ),
-            ],
+                  );
+                }
+
+                final msg = _messages[index];
+                return ChatBubble(text: msg['text']!, isBot: msg['sender'] == 'bot');
+              },
+            ),
           ),
-        ),
-      ],
+
+          // Input bar - Always at bottom, no extra gap
+          Container(
+            padding: EdgeInsets.fromLTRB(16, 12, 16, keyboardHeight > 0 ? 12 : 24),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surface,
+              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _messageController,
+                    minLines: 1,
+                    maxLines: 4,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(
+                      hintText: 'Ask me anything...',
+                      hintStyle: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+                      filled: true,
+                      fillColor: theme.colorScheme.surfaceContainerHighest,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(30),
+                        borderSide: BorderSide.none,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                    ),
+                    onSubmitted: (_) => _handleSend(),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                IconButton(
+                  icon: Icon(
+                    Icons.send,
+                    color: _messageController.text.trim().isEmpty
+                        ? theme.colorScheme.onSurfaceVariant
+                        : theme.colorScheme.primary,
+                  ),
+                  onPressed: _messageController.text.trim().isEmpty ? null : _handleSend,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
